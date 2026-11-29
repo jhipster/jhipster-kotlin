@@ -86,7 +86,7 @@ describe('SubGenerator kotlin of kotlin JHipster blueprint', () => {
             expectNoJavaFiles();
         });
     });
-    describe.each(['postgresql', 'mysql'])('text blob field with %s', prodDatabaseType => {
+    describe.each(['postgresql', 'mysql'])('blob fields with %s', prodDatabaseType => {
         beforeAll(async function () {
             await helpers
                 .run('jhipster:spring-boot')
@@ -94,7 +94,10 @@ describe('SubGenerator kotlin of kotlin JHipster blueprint', () => {
                     {
                         name: 'Note',
                         changelogDate: '20250101000000',
-                        fields: [{ fieldName: 'text', fieldType: 'byte[]', fieldTypeBlobContent: 'text' }],
+                        fields: [
+                            { fieldName: 'text', fieldType: 'byte[]', fieldTypeBlobContent: 'text' },
+                            { fieldName: 'data', fieldType: 'byte[]', fieldTypeBlobContent: 'any' },
+                        ],
                     },
                 ])
                 .withOptions({
@@ -107,8 +110,12 @@ describe('SubGenerator kotlin of kotlin JHipster blueprint', () => {
                 .withMockedGenerators(['jhipster-kotlin:ktlint', 'jhipster-kotlin:detekt', 'jhipster:client', 'jhipster:languages']);
         });
 
-        it('should map the text blob field', () => {
+        it('should map the blob fields', () => {
             expect(result.getSnapshot('**/domain/Note.kt')).toMatchSnapshot();
+        });
+
+        it('should not generate any .java files', () => {
+            expectNoJavaFiles();
         });
     });
 });
