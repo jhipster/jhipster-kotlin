@@ -23,6 +23,13 @@ describe('fetchWithRetry', () => {
         expect(expired.body.cancel).toHaveBeenCalled();
     });
 
+    it('asks for a fresh redirect on each retry', async () => {
+        const fetch = vi.fn().mockResolvedValueOnce(response(618, 'jwt:expired')).mockResolvedValueOnce(response(200, 'OK'));
+        await fetchWithRetry('https://example.test/ktlint', { fetch, delay: 0 });
+        expect(fetch.mock.calls[0][0]).toBe('https://example.test/ktlint');
+        expect(fetch.mock.calls[1][0]).toMatch(/^https:\/\/example\.test\/ktlint\?retry=\d+$/);
+    });
+
     it('reports the last failure after the last attempt', async () => {
         const fetch = vi.fn().mockResolvedValue(response(618, 'jwt:expired'));
         await expect(fetchWithRetry('https://example.test/ktlint', { fetch, delay: 0 })).rejects.toThrow(
