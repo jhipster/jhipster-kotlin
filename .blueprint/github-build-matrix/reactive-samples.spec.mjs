@@ -22,10 +22,10 @@ describe('reactive application checks', () => {
             'ng-webflux-psql-default',
             'ng-webflux-psql-additional',
             'ng-webflux-gradle-session-h2mem-es',
-            'mf-ng-eureka-jwt-psql-ehcache',
             'ng-webflux-mysql-kafka',
             'ng-webflux-couchbase',
         ]);
+        expect(isReactiveSample(angularSamples['mf-ng-eureka-jwt-psql-ehcache'], templates)).toBe(true);
     });
 
     it('includes reactive applications without WebFlux in their sample names', () => {
