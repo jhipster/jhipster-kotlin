@@ -10,6 +10,7 @@ import BaseApplicationGenerator from 'generator-jhipster/generators/base-applica
 import { autoCrlfTransform } from 'generator-jhipster/generators/bootstrap/support';
 import { createCommitTransform } from 'mem-fs-editor/transform';
 
+import { fetchWithRetry } from './internal/fetch-with-retry.js';
 import { createKtlintTransform, filterKtlintTransformFiles } from './internal/ktlint-transform.js';
 
 export default class extends BaseApplicationGenerator {
@@ -51,18 +52,16 @@ export default class extends BaseApplicationGenerator {
 
                                 await mkdir(this.ktlintFolder, { recursive: true });
 
-                                const response = await fetch(`${ktlintUrl}${ktlintVersion}/ktlint`);
-                                if (!response.ok) {
-                                    throw new Error(`Failed to download ktlint: ${response.statusText} (${response.status})`);
-                                }
+                                const response = await fetchWithRetry(`${ktlintUrl}${ktlintVersion}/ktlint`).catch(error => {
+                                    throw new Error(`Failed to download ktlint: ${error.message}`);
+                                });
                                 const ktlintFile = join(this.ktlintFolder, 'ktlint');
                                 await pipeline(Readable.fromWeb(response.body), createWriteStream(ktlintFile));
                                 await chmod(ktlintFile, 0o755);
 
-                                const batResponse = await fetch(`${ktlintUrl}${ktlintVersion}/ktlint.bat`);
-                                if (!batResponse.ok) {
-                                    throw new Error(`Failed to download ktlint.bat: ${batResponse.statusText} (${batResponse.status})`);
-                                }
+                                const batResponse = await fetchWithRetry(`${ktlintUrl}${ktlintVersion}/ktlint.bat`).catch(error => {
+                                    throw new Error(`Failed to download ktlint.bat: ${error.message}`);
+                                });
                                 await pipeline(
                                     Readable.fromWeb(batResponse.body),
                                     createWriteStream(join(this.ktlintFolder, 'ktlint.bat')),
