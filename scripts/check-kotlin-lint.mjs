@@ -8,6 +8,8 @@ import { parseArgs } from 'node:util';
 import { parse } from '@iarna/toml';
 import { execa } from 'execa';
 
+import { fetchWithRetry } from '../generators/ktlint/internal/fetch-with-retry.js';
+
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values } = parseArgs({
     options: {
@@ -52,8 +54,9 @@ async function downloadTool(generator, library, urlForVersion) {
     await mkdir(tools, { recursive: true });
     const destination = join(tools, `${library}-${version}.jar`);
     if (!existsSync(destination)) {
-        const response = await fetch(urlForVersion(version));
-        if (!response.ok) throw new Error(`Tool download failed: ${response.status} ${response.statusText}`);
+        const response = await fetchWithRetry(urlForVersion(version)).catch(error => {
+            throw new Error(`Tool download failed: ${error.message}`);
+        });
         const temporary = `${destination}.${process.pid}.tmp`;
         await writeFile(temporary, Buffer.from(await response.arrayBuffer()));
         await rename(temporary, destination);
