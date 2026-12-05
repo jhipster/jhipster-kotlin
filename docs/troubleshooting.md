@@ -44,6 +44,19 @@ Use `--skip-ktlint-format` when inspecting generated output. This skips generati
 
 Check the generated README and files under `src/main/docker/` and `src/main/resources/config/`. Start the selected database, OAuth2 provider, message broker, or service discovery system and verify ports and credentials. The generator does not start these services for you.
 
+## `TextBlob` fields read back as numbers on PostgreSQL
+
+Older KHipster versions mapped `TextBlob` fields with `@Lob`, which PostgreSQL stores as a large object while the column is declared `text`. Current versions use `@JdbcTypeCode(SqlTypes.LONGVARCHAR)`, so after regenerating, rows saved under the old mapping hold a large-object OID instead of the text and read back as a number such as `16451`.
+
+Back up the database, then convert each `TextBlob` column once. For a `text` column in a `note` table:
+
+```sql
+UPDATE note SET text = convert_from(lo_get(text::oid), 'UTF8')
+WHERE text ~ '^[0-9]+$' AND EXISTS (SELECT 1 FROM pg_largeobject_metadata m WHERE m.oid = text::oid);
+```
+
+A value that is only digits and happens to match an existing large-object OID would also be rewritten, so check such rows first.
+
 ## A snapshot test fails
 
 Inspect the diff before updating snapshots. A changed file can reflect an intentional improvement, an upstream template change, or an accidental regression. Update only the relevant snapshots and build a representative application when changing generated Kotlin.
