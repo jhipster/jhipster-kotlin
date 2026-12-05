@@ -4,7 +4,7 @@
 
 When building applications with AI coding agents (such as Cursor, Windsurf, Claude Code, or GitHub Copilot), **never let agents write raw Spring Boot and Kotlin boilerplate from scratch.**
 
-Instead, prompt your AI agent to design and iterate on a **JHipster Domain Language (\`.jdl\`)** file. Once the schema is validated, run \`khipster import-jdl\` (or let your agent invoke it via the [KHipster MCP Server](mcp-server.md)) to generate the Kotlin baseline automatically.
+Instead, prompt your AI agent to design and iterate on a **JHipster Domain Language (`.jdl`)** file. Once the schema is validated, run `khipster import-jdl` (or let your agent invoke it via the [KHipster MCP Server](mcp-server.md)) to generate the Kotlin baseline automatically.
 
 ---
 
@@ -15,7 +15,7 @@ When asked to "create a blog system with posts and tags", an AI model typically 
 - JPA entities with Java/Lombok habits instead of idiomatic Kotlin data classes.
 - Ad-hoc repositories, DTOs, and REST controllers with inconsistent validation and error handling.
 - Handwritten SQL or Liquibase changelogs that break checksums or clash with future migrations.
-- Missing configuration in \`.jhipster/\` metadata, preventing future CLI regeneration.
+- Missing configuration in `.jhipster/` metadata, preventing future CLI regeneration.
 
 ## The Solution: JDL as the AI Architecture Contract
 
@@ -50,7 +50,7 @@ paginate Post with pagination
     - MapStruct Kotlin DTOs and mappers.
     - REST controllers with Swagger/OpenAPI documentation.
     - Tested Liquibase migrations with valid hashes.
-    - Integration tests (\`\*IT.kt\`).
+    - Integration tests (`*IT.kt`).
 
 ---
 
@@ -62,17 +62,17 @@ Configure the [KHipster MCP Server](mcp-server.md) in Cursor, Claude Desktop, or
 
 Your assistant will automatically:
 
-1. Query the JDL reference (\`get_jdl_reference\`).
-2. Draft and save your schema (\`write_jdl_file\`).
-3. Execute generation non-interactively (\`import_jdl\`).
+1. Query the JDL reference (`get_jdl_reference`).
+2. Draft and save your schema (`write_jdl_file`).
+3. Execute generation non-interactively (`import_jdl`).
 
 ### Method 2: In-Editor Prompting
 
-If not using MCP, add this instruction to your prompt or \`.cursorrules\`:
+If not using MCP, add this instruction to your prompt or `.cursorrules`:
 
-> _"Act as a KHipster domain model architect. Do NOT write any Kotlin or Java entity/controller files directly. Instead, design a JDL schema in \`domain.jdl\` with appropriate field types, relationships, \`dto * with mapstruct\`, and \`service * with serviceClass\`."_
+> _"Act as a KHipster domain model architect. Do NOT write any Kotlin or Java entity/controller files directly. Instead, design a JDL schema in `domain.jdl` with appropriate field types, relationships, `dto * with mapstruct`, and `service * with serviceClass`."_
 
-Once the agent produces \`domain.jdl\`, execute:
+Once the agent produces `domain.jdl`, execute:
 
 ```sh
 khipster import-jdl domain.jdl --skip-install --skip-git --force
