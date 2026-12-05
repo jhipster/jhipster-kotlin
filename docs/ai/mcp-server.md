@@ -122,8 +122,8 @@ Once configured, simply open your AI chat and prompt in natural language:
     Product{category(name)} to Category{products}
     }
 
-    dto * with mapstruct
-    service * with serviceClass
+    dto _ with mapstruct
+    service _ with serviceClass
     paginate Product with pagination
     \`\`\`
 

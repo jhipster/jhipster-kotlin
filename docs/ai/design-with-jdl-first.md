@@ -50,7 +50,7 @@ paginate Post with pagination
     - MapStruct Kotlin DTOs and mappers.
     - REST controllers with Swagger/OpenAPI documentation.
     - Tested Liquibase migrations with valid hashes.
-    - Integration tests (\`*IT.kt\`).
+    - Integration tests (\`\*IT.kt\`).
 
 ---
 
