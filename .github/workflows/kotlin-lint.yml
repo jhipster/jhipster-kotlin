@@ -36,6 +36,13 @@ jobs:
                   distribution: temurin
                   java-version: 25
             - run: npm ci
+            # The generator and the lint stages download ktlint and detekt from GitHub releases, which sometimes fail.
+            - uses: actions/cache@v6
+              with:
+                  path: |
+                      .kotlin-lint/${{ matrix.sample }}/.ktlint
+                      .kotlin-lint/tools
+                  key: kotlin-lint-tools-${{ matrix.sample }}-${{ hashFiles('generators/ktlint/resources/gradle/libs.versions.toml', 'generators/detekt/resources/gradle/libs.versions.toml') }}
             - name: Generate with the real formatter
               run: npm run test:kotlin-lint -- --sample ${{ matrix.sample }} --stage generate
             - name: Check generated Kotlin without modifying it
