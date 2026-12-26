@@ -384,6 +384,13 @@ describe('Auth JWT', () => {`,
                     );
                 }
             },
+            angularMicrofrontendOrchestrator({ application }) {
+                // @angular-architects/native-federation 22.1.2 needs @softarc/native-federation 4.5, which the optional peer
+                // dependency of the orchestrator >= 4.8.0 rejects. npm then nests 4.5 where the orchestrator types can't find it.
+                if (application.clientFrameworkAngular && application.microfrontend) {
+                    this.packageJson.merge({ overrides: { '@softarc/native-federation-orchestrator': '4.7.0' } });
+                }
+            },
             mysqlTestConnections({ application }) {
                 // The MySQL test container allows 20 connections. Test classes that need their own Spring context
                 // (e.g. KafkaResourceIT) open a second R2DBC pool and Liquibase connection while the cached context

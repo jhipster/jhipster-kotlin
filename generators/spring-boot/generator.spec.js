@@ -118,4 +118,31 @@ describe('SubGenerator kotlin of kotlin JHipster blueprint', () => {
             expectNoJavaFiles();
         });
     });
+
+    describe('Angular microfrontend', () => {
+        beforeAll(async function () {
+            await helpers
+                .run('jhipster:server')
+                .withJHipsterConfig({
+                    applicationType: 'gateway',
+                    clientFramework: 'angular',
+                    microfrontends: [{ baseName: 'blog' }],
+                    serviceDiscoveryType: 'eureka',
+                })
+                .withOptions({
+                    ignoreNeedlesError: true,
+                    blueprints: 'kotlin',
+                    skipKtlintFormat: true,
+                })
+                .withJHipsterGenerators()
+                .withLookups({ packagePaths: [process.cwd()], lookups: ['generators', 'generators/*/generators'] })
+                .withMockedGenerators(['jhipster-kotlin:ktlint', 'jhipster-kotlin:detekt', 'jhipster:languages']);
+        });
+
+        it('should pin the native federation orchestrator', () => {
+            result.assertJsonFileContent('package.json', {
+                overrides: { '@softarc/native-federation-orchestrator': '4.7.0' },
+            });
+        });
+    });
 });
